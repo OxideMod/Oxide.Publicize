@@ -1,0 +1,21 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Oxide.Publicize", "src\Oxide.Publicize.csproj", "{4FCA5D57-C075-41A8-8EE2-3E6E04B8CB59}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Oxide.Publicize.CLI", "cli\Oxide.Publicize.CLI.csproj", "{B2A65AA9-4A8B-43C7-9F7A-EA76FB379D3E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4FCA5D57-C075-41A8-8EE2-3E6E04B8CB59}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FCA5D57-C075-41A8-8EE2-3E6E04B8CB59}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FCA5D57-C075-41A8-8EE2-3E6E04B8CB59}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FCA5D57-C075-41A8-8EE2-3E6E04B8CB59}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2A65AA9-4A8B-43C7-9F7A-EA76FB379D3E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2A65AA9-4A8B-43C7-9F7A-EA76FB379D3E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2A65AA9-4A8B-43C7-9F7A-EA76FB379D3E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2A65AA9-4A8B-43C7-9F7A-EA76FB379D3E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
