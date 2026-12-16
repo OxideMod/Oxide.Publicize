@@ -1,0 +1,50 @@
+<Project>
+  <!-- Compiles against publicized copies of the references listed as <Publicize Include="Assembly-CSharp" /> -->
+  <PropertyGroup>
+    <_PublicizeTool>$(MSBuildThisFileDirectory)..\tools\Oxide.Publicize.CLI.dll</_PublicizeTool>
+    <_PublicizeDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)publicized</_PublicizeDir>
+    <_PublicizeDotnet>$(DOTNET_HOST_PATH)</_PublicizeDotnet>
+    <_PublicizeDotnet Condition="'$(_PublicizeDotnet)' == ''">dotnet</_PublicizeDotnet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="@(Publicize->Exists())" />
+  </ItemGroup>
+
+  <Target Name="PublicizeReferences" AfterTargets="ResolveAssemblyReferences" BeforeTargets="FindReferenceAssembliesForReferences" Condition="'@(Publicize)' != ''">
+    <ItemGroup>
+      <_PublicizeName Include="%(Publicize.Filename)" Condition="'%(Publicize.Extension)' == '.dll'" />
+      <_PublicizeName Include="%(Publicize.Identity)" Condition="'%(Publicize.Extension)' != '.dll'" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_PublicizeNames>;@(_PublicizeName->ToLowerInvariant());</_PublicizeNames>
+    </PropertyGroup>
+    <ItemGroup>
+      <_PublicizeRef Include="@(ReferencePath)" Condition="$(_PublicizeNames.Contains($([System.String]::Copy(';%(Filename);').ToLowerInvariant())))" InputDir="%(RootDir)%(Directory)." />
+    </ItemGroup>
+    <Warning Condition="'@(_PublicizeRef)' == ''" Text="No references match the Publicize list (@(Publicize))" />
+    <ItemGroup>
+      <ReferencePath Remove="@(_PublicizeRef)" />
+      <ReferencePath Include="@(_PublicizeRef->'$(_PublicizeDir)\%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_PublicizeDir)\inputs.txt" Lines="@(_PublicizeRef->'%(FullPath) %(ModifiedTime)');$(_PublicizeTool)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="_PublicizeRun" AfterTargets="PublicizeReferences" Condition="'@(_PublicizeRef)' != ''" Inputs="$(_PublicizeDir)\inputs.txt;$(_PublicizeTool)" Outputs="@(_PublicizeRef->'$(_PublicizeDir)\%(Filename)%(Extension)')">
+    <Exec Command="&quot;$(_PublicizeDotnet)&quot; &quot;$(_PublicizeTool)&quot; --input &quot;%(_PublicizeRef.InputDir)&quot; --output &quot;$(_PublicizeDir)&quot; --assemblies @(_PublicizeRef->'%(Filename)', ',')" StandardOutputImportance="low" />
+    <Touch Files="@(_PublicizeRef->'$(_PublicizeDir)\%(Filename)%(Extension)')" />
+  </Target>
+
+  <!-- Modern .NET (.NET Core and .NET 5+) enforces access checks at runtime; this attribute lets it skip them for the publicized assemblies -->
+  <Target Name="PublicizeIgnoreAccessChecks" BeforeTargets="CoreGenerateAssemblyInfo;CoreCompile" Condition="'@(_PublicizeRef)' != ''">
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute">
+        <_Parameter1>%(_PublicizeRef.Filename)</_Parameter1>
+      </AssemblyAttribute>
+      <Compile Include="$(MSBuildThisFileDirectory)IgnoresAccessChecksToAttribute.cs" />
+    </ItemGroup>
+    <PropertyGroup>
+      <NoWarn>$(NoWarn);CS0436</NoWarn>
+    </PropertyGroup>
+  </Target>
+</Project>

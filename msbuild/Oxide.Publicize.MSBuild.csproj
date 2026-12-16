@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>2.0.0</Version>
+    <Authors>Oxide Team and Contributors</Authors>
+    <Copyright>(c) 2013-$([System.DateTime]::Now.Year) $(Authors)</Copyright>
+    <Description>MSBuild assembly publicizer for the Oxide modding framework</Description>
+    <RepositoryUrl>https://github.com/OxideMod/Oxide.Publicize</RepositoryUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <PackageId>Oxide.Publicize.MSBuild</PackageId>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>NU5100;NU5128</NoWarn>
+    <TargetsForTfmSpecificContentInPackage>PackTool</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\cli\Oxide.Publicize.CLI.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=net8.0" />
+    <None Include="..\resources\icon.png" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="build\*" Pack="true" PackagePath="build\" />
+  </ItemGroup>
+  <Target Name="PackTool">
+    <MSBuild Projects="..\cli\Oxide.Publicize.CLI.csproj" Targets="Publish" Properties="TargetFramework=net8.0;Configuration=$(Configuration);Version=$(Version);PublishDir=$(ProjectDir)$(IntermediateOutputPath)tool\;UseAppHost=false;GeneratePackageOnBuild=false" />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(ProjectDir)$(IntermediateOutputPath)tool\*" Exclude="$(ProjectDir)$(IntermediateOutputPath)tool\*.pdb" PackagePath="tools\" />
+    </ItemGroup>
+  </Target>
+</Project>

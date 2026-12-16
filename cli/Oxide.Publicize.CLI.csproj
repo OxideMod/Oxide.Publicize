@@ -11,7 +11,8 @@
     <PackageId>Oxide.Publicize.CLI</PackageId>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net8.0;net11.0</TargetFrameworks>
+    <RollForward>Major</RollForward>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackAsTool>true</PackAsTool>
