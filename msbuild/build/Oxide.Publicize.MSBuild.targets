@@ -35,13 +35,14 @@
     <Touch Files="@(_PublicizeRef->'$(_PublicizeDir)\%(Filename)%(Extension)')" />
   </Target>
 
-  <!-- Modern .NET (.NET Core and .NET 5+) enforces access checks at runtime; this attribute lets it skip them for the publicized assemblies -->
+  <!-- Modern .NET (.NET Core and .NET 5+) and Mono enforce access checks at runtime; these attributes let them skip the checks -->
   <Target Name="PublicizeIgnoreAccessChecks" BeforeTargets="CoreGenerateAssemblyInfo;CoreCompile" Condition="'@(_PublicizeRef)' != ''">
     <ItemGroup>
       <AssemblyAttribute Include="System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute">
         <_Parameter1>%(_PublicizeRef.Filename)</_Parameter1>
       </AssemblyAttribute>
       <Compile Include="$(MSBuildThisFileDirectory)IgnoresAccessChecksToAttribute.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)SkipVerification.cs" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
     </ItemGroup>
     <PropertyGroup>
       <NoWarn>$(NoWarn);CS0436</NoWarn>
